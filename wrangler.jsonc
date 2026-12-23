@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "oddly",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // Only the API runs code. Everything else is a free static file, so the game stays up even if the API's daily limit is used.
+    "run_worker_first": ["/api/*"]
+  },
+  // No id needed: Cloudflare creates this storage on the first deploy.
+  "kv_namespaces": [{ "binding": "BOARDS" }],
+  "durable_objects": {
+    "bindings": [
+      { "name": "HUB", "class_name": "Hub" },
+      { "name": "ROOMS", "class_name": "Room" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub", "Room"] }],
+  // Scores accepted per day before the leaderboard pauses. The game itself never pauses.
+  "vars": { "DAILY_SCORE_LIMIT": "15000", "PLUS_ENABLED": "false" },
+  "observability": { "enabled": true, "head_sampling_rate": 0.1 }
+}
