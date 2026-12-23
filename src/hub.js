@@ -81,6 +81,7 @@ export class Hub extends DurableObject {
       }
       if (counts) this.sql.exec('INSERT INTO passes (day, mode, pass, score, ts) VALUES (?, ?, ?, ?, ?) ON CONFLICT (day, mode, pass) DO UPDATE SET score = excluded.score, ts = excluded.ts', today, mode, pass, score, ts);
     } else counts = false;
+    if (score <= 0) counts = false;   // a zero never takes a leaderboard place
 
     const places = {};
     if (counts) {
